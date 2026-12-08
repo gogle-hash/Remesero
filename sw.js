@@ -1,7 +1,8 @@
-const CACHE = "remesas-pwa-v16"; // ⚠️ IMPORTANTE: Cambia este número (v3, v4, v5) cada vez que subas cambios a GitHub
+
+const CACHE = "remesas-pwa-v17";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
-// Instalar e inmediatamente forzar activación (skipWaiting)
+// Instalar e inmediatamente forzar activación
 self.addEventListener("install", e => {
   self.skipWaiting();
   e.waitUntil(
@@ -9,7 +10,7 @@ self.addEventListener("install", e => {
   );
 });
 
-// Activar, tomar control inmediato de la app (clients.claim) y borrar caches viejas
+// Activar, tomar control inmediato y borrar cachés antiguas
 self.addEventListener("activate", e => {
   e.waitUntil(
     Promise.all([
@@ -17,8 +18,7 @@ self.addEventListener("activate", e => {
       caches.keys().then(keys =>
         Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
       ),
-      // Refresca los iconos desde GitHub al activar una versión nueva.
-      // Esto evita conservar indefinidamente el PNG anterior en la caché.
+      // Actualizar iconos desde GitHub
       Promise.all(
         ["./icon-192.png", "./icon-512.png"].map(url =>
           fetch(url + "?v=" + Date.now(), {cache:"no-store"})
@@ -34,12 +34,10 @@ self.addEventListener("activate", e => {
   );
 });
 
-// Estrategia Network-First: Busca siempre lo más nuevo en GitHub. Si está offline, carga la versión en caché.
+// Estrategia Network-First
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
 
-  // Los iconos siempre intentan obtener la versión nueva primero.
-  // El resto de archivos conserva la estrategia Network-First normal.
   const isIcon = e.request.url.endsWith("/icon-192.png") ||
                  e.request.url.endsWith("/icon-512.png");
 
