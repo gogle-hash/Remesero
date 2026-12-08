@@ -1,5 +1,5 @@
 
-const CACHE = "remesas-pwa-v17";
+const CACHE = "remesas-pwa-v18";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 // Instalar e inmediatamente forzar activación
